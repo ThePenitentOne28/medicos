@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Patient Reviews - Dr. Rajesh Singh</title>
+
+    ```
+    <link rel="stylesheet" href="style.css">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    ```
+
+</head>
+
+<body>
+
+    ```
+    <div class="bg-glow glow-1"></div>
+    <div class="bg-glow glow-2"></div>
+
+    <div class="grid-overlay"></div>
+
+    <nav class="navbar">
+
+        <div class="logo">
+            MediCos by Dr. Rajesh Singh
+        </div>
+
+        <ul class="nav-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="about.html">About</a></li>
+            <li><a href="review.html">Reviews</a></li>
+            <li><a href="contact.html">Contact</a></li>
+        </ul>
+
+    </nav>
+
+    <section class="hero">
+
+        <div class="hero-left">
+
+            <p class="hero-tag">
+                PATIENT REVIEWS
+            </p>
+
+            <h1>
+                Share Your
+                <br>
+                Experience
+            </h1>
+
+            <p class="hero-desc">
+                Your feedback helps us improve and assists other patients.
+            </p>
+
+        </div>
+
+        <div class="hero-right">
+
+            <div class="stat-card">
+
+                <h2>★★★★★</h2>
+
+                <p>
+                    Patient Feedback Portal
+                </p>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <section class="about-review-section">
+
+        <!-- Submit Review -->
+
+        <div class="about-card">
+
+            <p class="section-tag">
+                WRITE A REVIEW
+            </p>
+
+            <h2>
+                Submit Feedback
+            </h2>
+
+            <form id="reviewForm" class="contact-form">
+
+                <input type="text" id="name" placeholder="Your Name" required>
+
+                <select id="rating" required class="rating-select"
+                    style="padding:18px;border-radius:18px;background:rgba(255,255,255,.04);color:white;border:1px solid rgba(255,255,255,.08);">
+
+                    <option value="">Select Rating</option>
+                    <option value="5">★★★★★</option>
+                    <option value="4">★★★★☆</option>
+                    <option value="3">★★★☆☆</option>
+                    <option value="2">★★☆☆☆</option>
+                    <option value="1">★☆☆☆☆</option>
+
+                </select>
+
+                <textarea id="review" placeholder="Write your review..." required></textarea>
+
+                <button type="submit" class="primary-btn">
+
+                    Submit Review
+
+                </button>
+
+            </form>
+
+        </div>
+
+        <!-- Reviews -->
+
+        <div class="review-card">
+
+            <p class="section-tag">
+                LIVE REVIEWS
+            </p>
+
+            <h2>
+                Patient Experiences
+            </h2>
+
+            <div class="review-panel" id="reviewContainer">
+
+            </div>
+
+        </div>
+
+    </section>
+    ```
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <script>
+
+        const client = supabase.createClient(
+            "https://siocwkjgcgrerqnvxsjo.supabase.co",
+            "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNpb2N3a2pnY2dyZXJxbnZ4c2pvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODE4ODEzNzAsImV4cCI6MjA5NzQ1NzM3MH0.z5XPX0LIBVhvaUcU2NtD_AI6q2VjhqNfpWFYw4sNR7Q"
+        );
+
+        async function loadReviews() {
+
+            const { data, error } = await client
+                .from("reviews")
+                .select("*")
+                .order("created_at", { ascending: false });
+
+            if (error) {
+                console.error(error);
+                return;
+            }
+
+            const container =
+                document.getElementById("reviewContainer");
+
+            container.innerHTML = "";
+
+            data.forEach(r => {
+
+                container.innerHTML += `
+    
+            <div class="review-item">
+    
+                <div class="review-top">
+    
+                    <h4>${r.Name}</h4>
+    
+                    <span>${"★".repeat(r.Rating)}</span>
+    
+                </div>
+    
+                <p>${r.Review}</p>
+    
+            </div>
+    
+            `;
+
+            });
+
+        }
+
+        document
+            .getElementById("reviewForm")
+            .addEventListener("submit", async (e) => {
+
+                e.preventDefault();
+
+                const name =
+                    document.getElementById("name").value;
+
+                const rating =
+                    parseInt(
+                        document.getElementById("rating").value
+                    );
+
+                const review =
+                    document.getElementById("review").value;
+
+                const { error } = await client
+                    .from("reviews")
+                    .insert([{
+                        Name: name,
+                        Rating: rating,
+                        Review: review
+                    }]);
+
+                if (error) {
+
+                    console.error(error);
+
+                    alert(JSON.stringify(error));
+
+                    return;
+                }
+
+                alert("Review Submitted Successfully!");
+
+                document
+                    .getElementById("reviewForm")
+                    .reset();
+
+                loadReviews();
+
+            });
+
+        loadReviews();
+
+    </script>
+
+</body>
+
+</html>
